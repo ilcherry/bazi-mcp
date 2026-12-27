@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.png" alt="bazi-mcp logo" width="160">
+  <img src="https://raw.githubusercontent.com/ilcherry/bazi-mcp/main/assets/logo.png" alt="bazi-mcp logo" width="160">
 </p>
 
 <h1 align="center">bazi-mcp</h1>
@@ -57,37 +57,72 @@ BAZI_MCP_TRANSPORT=streamable-http BAZI_MCP_HOST=127.0.0.1 BAZI_MCP_PORT=8000 ba
 
 ## Client Configuration
 
-**stdio (recommended for local use)**
+Third parties do **not** need to clone the repo or fill in any local absolute path. Pick one of the options below (stdio is the default, no extra arguments needed).
+
+**Option 1: run straight from GitHub with uvx (no install, works today)**
+
+Install [uv](https://docs.astral.sh/uv/) first (it ships `uvx`): `curl -LsSf https://astral.sh/uv/install.sh | sh` on macOS / Linux, or see the docs for Windows. Then configure your client:
+
+```json
+{
+  "mcpServers": {
+    "bazi": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/ilcherry/bazi-mcp.git", "bazi-mcp"]
+    }
+  }
+}
+```
+
+`uvx` creates an isolated environment, installs dependencies and caches them: the first launch is a bit slower, later ones start instantly, and uninstalling is just deleting this config block. Pin a release by appending a tag: `git+https://github.com/ilcherry/bazi-mcp.git@v0.1.0`.
+
+**Option 2: install from PyPI (simplest once published)**
+
+```json
+{
+  "mcpServers": {
+    "bazi": {
+      "command": "uvx",
+      "args": ["bazi-mcp"]
+    }
+  }
+}
+```
+
+Or install it globally so the command is simply `bazi-mcp`:
+
+```bash
+pipx install bazi-mcp        # or: uv tool install bazi-mcp / pip install bazi-mcp
+```
+
+**Option 3: local source + virtualenv (developers)**
+
+```bash
+cd bazi-mcp && python3 -m venv .venv && source .venv/bin/activate && pip install -e .
+```
 
 ```json
 {
   "mcpServers": {
     "bazi": {
       "command": "/absolute/path/to/bazi-mcp/.venv/bin/bazi-mcp",
-      "args": [],
-      "env": {}
+      "args": []
     }
   }
 }
 ```
 
-Or via the module entry point:
+Or use the module entry point: `command` = `/absolute/path/to/bazi-mcp/.venv/bin/python`, `args` = `["-m", "bazi_mcp"]`.
 
-```json
-{
-  "mcpServers": {
-    "bazi": {
-      "command": "/absolute/path/to/bazi-mcp/.venv/bin/python",
-      "args": ["-m", "bazi_mcp"],
-      "env": {}
-    }
-  }
-}
+**Option 4: streamable-http (remote / containerized, nothing to install on the client)**
+
+Deploy the server and start it in HTTP mode:
+
+```bash
+BAZI_MCP_TRANSPORT=streamable-http BAZI_MCP_HOST=0.0.0.0 BAZI_MCP_PORT=8000 bazi-mcp
 ```
 
-**streamable-http (remote / containerized)**
-
-Start the server in HTTP mode and point the client to `"url": "http://127.0.0.1:8000/mcp"`.
+Clients that support remote MCP servers can then use `"url": "https://your-domain/mcp"` (or `http://127.0.0.1:8000/mcp` locally). Note: HTTP mode currently has no authentication — put it behind an authenticating reverse proxy or gateway before exposing it publicly.
 
 ## Shared Parameters (all 8 Tools)
 
@@ -233,6 +268,16 @@ bazi-mcp/
 
 BaZi analysis is provided for cultural entertainment only and must not be used as a basis for any decision.
 
+## Publishing to PyPI (maintainers)
+
+One-time setup before the first release: add a Trusted Publisher at <https://pypi.org/manage/account/publishing/> with PyPI Project Name `bazi-mcp`, Owner `ilcherry`, Repository `bazi-mcp`, Workflow name `publish.yml`, Environment name `pypi`. After that, every release is just:
+
+```bash
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+GitHub Actions (`.github/workflows/publish.yml`) runs the tests, builds with `uv build`, and publishes to PyPI over OIDC — no tokens stored in the repo. Verify with `uvx bazi-mcp`. Note PyPI does not render relative image paths, so the README logo points to `raw.githubusercontent.com`; make sure `assets/logo.png` is committed.
+
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE).

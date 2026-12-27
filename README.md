@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.png" alt="bazi-mcp logo" width="160">
+  <img src="https://raw.githubusercontent.com/ilcherry/bazi-mcp/main/assets/logo.png" alt="bazi-mcp logo" width="160">
 </p>
 
 <h1 align="center">bazi-mcp</h1>
@@ -59,37 +59,72 @@ BAZI_MCP_TRANSPORT=streamable-http BAZI_MCP_HOST=127.0.0.1 BAZI_MCP_PORT=8000 ba
 
 ## 接入 MCP 客户端
 
-**stdio（推荐，本地使用）**
+第三方使用**不需要克隆仓库，也不需要填本机绝对路径**，按下面任一方式配置即可（默认 stdio，无需额外参数）。
+
+**方式一：uvx 从 GitHub 直接运行（免安装，现在就能用）**
+
+本机需先有 [uv](https://docs.astral.sh/uv/)（自带 `uvx` 命令）：macOS / Linux 执行 `curl -LsSf https://astral.sh/uv/install.sh | sh`，Windows 见官方文档。客户端配置：
+
+```json
+{
+  "mcpServers": {
+    "bazi": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/ilcherry/bazi-mcp.git", "bazi-mcp"]
+    }
+  }
+}
+```
+
+`uvx` 会自动建隔离环境、装依赖并缓存，首次启动稍慢，之后秒起；卸载只需删掉这段配置。需要锁定版本时在仓库地址后加 tag：`git+https://github.com/ilcherry/bazi-mcp.git@v0.1.0`。
+
+**方式二：从 PyPI 安装（发布后最省事）**
+
+```json
+{
+  "mcpServers": {
+    "bazi": {
+      "command": "uvx",
+      "args": ["bazi-mcp"]
+    }
+  }
+}
+```
+
+也可以全局常驻安装，装完命令直接就是 `bazi-mcp`：
+
+```bash
+pipx install bazi-mcp        # 或 uv tool install bazi-mcp / pip install bazi-mcp
+```
+
+**方式三：本地源码 + 虚拟环境（开发者）**
+
+```bash
+cd bazi-mcp && python3 -m venv .venv && source .venv/bin/activate && pip install -e .
+```
 
 ```json
 {
   "mcpServers": {
     "bazi": {
       "command": "/绝对路径/bazi-mcp/.venv/bin/bazi-mcp",
-      "args": [],
-      "env": {}
+      "args": []
     }
   }
 }
 ```
 
-或者用模块方式启动：
+或者用模块方式启动：`command` 填 `/绝对路径/bazi-mcp/.venv/bin/python`，`args` 填 `["-m", "bazi_mcp"]`。
 
-```json
-{
-  "mcpServers": {
-    "bazi": {
-      "command": "/绝对路径/bazi-mcp/.venv/bin/python",
-      "args": ["-m", "bazi_mcp"],
-      "env": {}
-    }
-  }
-}
+**方式四：streamable-http（远程 / 容器部署，客户端零安装）**
+
+把服务部署到服务器并以 HTTP 模式启动：
+
+```bash
+BAZI_MCP_TRANSPORT=streamable-http BAZI_MCP_HOST=0.0.0.0 BAZI_MCP_PORT=8000 bazi-mcp
 ```
 
-**streamable-http（远程 / 容器部署）**
-
-先以 HTTP 模式启动服务，再在客户端配置 `"url": "http://127.0.0.1:8000/mcp"`。
+客户端支持远程 MCP 时直接配置 `"url": "https://你的域名/mcp"`（本机则 `http://127.0.0.1:8000/mcp`）。注意当前 HTTP 模式无鉴权，公网暴露前请在前面加一层带鉴权的反向代理或网关。
 
 ## 公共入参（8 个 Tool 共用）
 
@@ -235,6 +270,16 @@ bazi-mcp/
 
 命理分析仅供文化娱乐参考，不构成任何决策依据。
 
+## 发布到 PyPI（维护者）
+
+首次发布前的一次性配置：在 <https://pypi.org/manage/account/publishing/> 添加 Trusted Publisher，`PyPI Project Name` 填 `bazi-mcp`，`Owner` 填 `ilcherry`，`Repository` 填 `bazi-mcp`，`Workflow name` 填 `publish.yml`，`Environment name` 填 `pypi`。之后每次发版只需：
+
+```bash
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+GitHub Actions（`.github/workflows/publish.yml`）会自动跑测试 → `uv build` → 通过 OIDC 发布到 PyPI，无需在仓库里存 Token。发完用 `uvx bazi-mcp` 验证。注意 PyPI 页面不显示相对路径图片，README 里的 logo 已改为 `raw.githubusercontent.com` 绝对地址，`assets/logo.png` 需要提交进仓库。
+
 ## License
 
-MIT
+MIT，详见 [LICENSE](LICENSE)。

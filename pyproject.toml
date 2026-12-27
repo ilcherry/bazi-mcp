@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -9,11 +9,25 @@ description = "八字排盘与命理分析 MCP Server（确定性计算，不调
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "ilcherry" }]
+keywords = ["mcp", "model-context-protocol", "bazi", "lunar", "八字"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Operating System :: OS Independent",
+    "Topic :: Religion",
+]
 dependencies = [
     "lunar-python==1.5.0",
     "mcp>=2.4,<3",
     "pydantic>=2",
 ]
+
+[project.urls]
+Homepage = "https://github.com/ilcherry/bazi-mcp"
+Repository = "https://github.com/ilcherry/bazi-mcp"
+Issues = "https://github.com/ilcherry/bazi-mcp/issues"
 
 [project.optional-dependencies]
 dev = [

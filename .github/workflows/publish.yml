@@ -1,0 +1,53 @@
+name: Publish to PyPI
+
+# 触发方式：
+#   1) 推版本 tag：git tag v0.1.0 && git push origin v0.1.0
+#   2) 在 Actions 页面手动 Run workflow（会发正式版，版本号已存在则失败）
+#
+# 首次使用前，需在 PyPI 账户里为本仓库登记 Trusted Publisher（见 README「发布到 PyPI」）：
+#   Owner: ilcherry  Repository: bazi-mcp  Workflow: publish.yml  Environment: pypi
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Run tests
+        run: uv run --extra dev pytest -q
+
+      - name: Build sdist and wheel
+        run: uv build
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write # OIDC，用于 Trusted Publishing，无需在仓库里存 Token
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
