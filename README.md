@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/lint-ruff%20clean-brightgreen" alt="ruff clean">
 </p>
 
-<p align="center"><strong>简体中文</strong> | <a href="README.en.md">English</a></p>
+<p align="center"><strong>简体中文</strong> | <a href="https://github.com/ilcherry/bazi-mcp/blob/main/README.en.md">English</a></p>
 
 ---
 
