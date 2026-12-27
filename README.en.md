@@ -11,6 +11,7 @@
   <img src="https://img.shields.io/badge/MCP-2.4-6E56CF" alt="MCP 2.4">
   <img src="https://img.shields.io/badge/tests-128%20passed-brightgreen" alt="128 tests passed">
   <img src="https://img.shields.io/badge/lint-ruff%20clean-brightgreen" alt="ruff clean">
+  <img src="https://img.shields.io/badge/License-MIT-yellowgreen" alt="MIT License">
 </p>
 
 <p align="center"><a href="https://github.com/ilcherry/bazi-mcp/blob/main/README.md">简体中文</a> | <strong>English</strong></p>
